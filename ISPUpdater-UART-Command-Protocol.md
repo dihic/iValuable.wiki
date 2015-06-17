@@ -1,0 +1,50 @@
+### UART Configuration：
+    115200,8,N,1
+
+### Byte order: 
+    Little-Endian
+
+### Frame Format:
+    Delimiter(2 bytes): 0x5A 0xA5(host to updater) 0x33 0xCC(updater to host)
+    Command(1 byte)
+    Parameter Length(2 bytes)
+    Parameters:
+    Check-sum(2 bytes): From Command to the last byte in Parameters, the last 2 bytes of sum-up 
+#### _Notice:_
+    If no parameter, set 0x0001 to Parameter Length and one 0x00 to Parameters.
+
+### Command
+
+#### 0x01 Connect Device 
+
+    Host request: 0x5A 0xA5 0x01 0x01 0x00 0x01 0x03 0x00
+    If object device found, response chip serial number, 
+    Updater response: 0x33 0xCC 0x01 0x04 0x00 sn4 sn3 sn2 sn1 check_sum_L check_sum_H
+    If no device, response Error with code 0xE1
+
+#### 0x02 Error
+    Error Code:
+    0xE1 No device
+    0xE2 Checksum error
+    0xE3 Device response timeout
+    0xE4 Over of flash memory range
+
+#### 0x03 Page Program
+    Host request: 0x5A 0xA5 0x04 0x01 0x01  page-index  bin-data...  check_sum_L check_sum_H
+    Page data contains 256 bytes, so Parameter Length is 256+1(page-index，32KB = 128 pages X 256 bytes)
+    Updater response: 0x33 0xCC 0x03 0x01 0x00  page-index  check_sum_L  check_sum_H
+    If any error, response Error.
+
+#### 0x04 Erase
+    Host request: 0x5A 0xA5 0x04 0x01 0x00 0x01 0x06 0x00
+    Updater response: 0x33 0xCC 0x04 0x01 0x00 0x01 0x06 0x00
+
+#### 0x05 Reset and Go
+
+    Host request: 0x5A 0xA5 0x05 0x01 0x00 0x01 0x07 0x00
+    Updater response: 0x33 0xCC 0x05 0x02 0x00 0x67 0x6F 0xDD 0x00
+
+#### 0x06 Read FW Version
+
+    Host request: 0x5A 0xA5 0x06 0x01 0x00 0x01 0x08 0x00
+    Updater response: 0x33 0xCC 0x06 0x04 0x00 ‘V’ ‘1’ ‘.’ ‘0’ check_sum_L check_sum_H
