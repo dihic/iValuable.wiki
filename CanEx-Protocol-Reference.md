@@ -12,7 +12,7 @@ CanEx Command Flags
 #### Identifier[23:12]
 Source Device Id
 
-#### Identifier[23:12]
+#### Identifier[11:0]
 Destination Device Id
 0x000 indicates broadcast
 
